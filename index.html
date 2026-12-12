@@ -1464,20 +1464,56 @@
         <p style="margin-top: 1rem; opacity: 0.7;">© 2026 School of Martial Arts. All rights reserved.</p>
     </footer>
     <!-- Lightbox Modal -->
-    <div id="lightbox" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:10000; cursor:pointer; justify-content:center; align-items:center;" onclick="this.style.display='none'">
-        <span style="position:absolute; top:20px; right:30px; color:white; font-size:40px; font-weight:bold; cursor:pointer;">&times;</span>
-        <img id="lightbox-img" src="" alt="" style="max-width:90%; max-height:90%; border-radius:10px; box-shadow:0 0 30px rgba(255,255,255,0.2);">
+    <div id="lightbox" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.92); z-index:10000; justify-content:center; align-items:center;">
+        <span onclick="closeLightbox()" style="position:absolute; top:20px; right:30px; color:white; font-size:40px; font-weight:bold; cursor:pointer; z-index:10002;">&times;</span>
+        <span id="lb-prev" onclick="navigateLightbox(-1)" style="position:absolute; left:20px; top:50%; transform:translateY(-50%); color:white; font-size:50px; font-weight:bold; cursor:pointer; z-index:10002; user-select:none; padding:10px 15px; background:rgba(255,255,255,0.1); border-radius:50%;">&lsaquo;</span>
+        <img id="lightbox-img" src="" alt="" style="max-width:85%; max-height:85%; border-radius:10px; box-shadow:0 0 30px rgba(255,255,255,0.2); cursor:default;">
+        <span id="lb-next" onclick="navigateLightbox(1)" style="position:absolute; right:20px; top:50%; transform:translateY(-50%); color:white; font-size:50px; font-weight:bold; cursor:pointer; z-index:10002; user-select:none; padding:10px 15px; background:rgba(255,255,255,0.1); border-radius:50%;">&rsaquo;</span>
+        <div id="lb-counter" style="position:absolute; bottom:20px; color:white; font-size:14px; opacity:0.7;"></div>
     </div>
 
     <script>
-        // Lightbox for gallery images
-        document.querySelectorAll('.gallery-item img').forEach(function(img) {
+        var galleryImages = [];
+        var currentIndex = 0;
+
+        document.querySelectorAll('.gallery-item img').forEach(function(img, index) {
+            galleryImages.push(img.src);
             img.style.cursor = 'pointer';
             img.addEventListener('click', function() {
-                var lightbox = document.getElementById('lightbox');
-                document.getElementById('lightbox-img').src = this.src;
-                lightbox.style.display = 'flex';
+                currentIndex = index;
+                showLightbox();
             });
+        });
+
+        function showLightbox() {
+            document.getElementById('lightbox-img').src = galleryImages[currentIndex];
+            document.getElementById('lb-counter').textContent = (currentIndex + 1) + ' / ' + galleryImages.length;
+            document.getElementById('lightbox').style.display = 'flex';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+        }
+
+        function navigateLightbox(direction) {
+            currentIndex += direction;
+            if (currentIndex < 0) currentIndex = galleryImages.length - 1;
+            if (currentIndex >= galleryImages.length) currentIndex = 0;
+            showLightbox();
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (document.getElementById('lightbox').style.display === 'flex') {
+                if (e.key === 'ArrowRight') navigateLightbox(1);
+                if (e.key === 'ArrowLeft') navigateLightbox(-1);
+                if (e.key === 'Escape') closeLightbox();
+            }
+        });
+
+        // Click background to close (but not on image or arrows)
+        document.getElementById('lightbox').addEventListener('click', function(e) {
+            if (e.target === this) closeLightbox();
         });
     </script>
 
